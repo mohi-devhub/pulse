@@ -1,0 +1,16 @@
+{
+  "_comment": "Template for /pulse. Copy this file to pulse-config.json (gitignored) and edit it with your own projects -- pulse-config.json is never committed, so your project list and search terms stay local. Add one key per project you want to monitor. 'require_context: true' means at least one context_term MUST co-occur with a search_term in the query -- use this for generic project names that collide with unrelated results (e.g. a project literally named 'chisel' or 'sentinel'). 'require_context: false' means the search_terms alone are distinctive enough; context_terms are only used to help flag/sort results, not to filter the query. Keep context_terms specific (handles, org names, multi-word phrases) -- a single common English word matches too much on its own and defeats the point of co-occurrence.",
+
+  "example-project": {
+    "search_terms": ["example-project", "\"example project\""],
+    "context_terms": ["claude code", "@your-handle", "your-github-org"],
+    "require_context": false,
+    "github": "your-github-org/example-project"
+  },
+  "generic-name-project": {
+    "search_terms": ["genericname"],
+    "context_terms": ["claude code skill", "@your-handle", "your-github-org"],
+    "require_context": true,
+    "github": "your-github-org/generic-name-project"
+  }
+}
