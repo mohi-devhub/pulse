@@ -1,22 +1,69 @@
+<div align="center">
+
 # /pulse
 
-A Claude Code skill that searches X (Twitter) for mentions of a project, product, or
-general topic, classifies them (problem raised / suggestion / praise / question /
-noise / spam), enriches them with author follower/verification data, and writes a
-markdown digest so feedback buried in reply threads doesn't get missed. Works equally
-well for tracking an open-source repo's feedback or just keeping an eye on chatter
-about a topic — nothing in the config assumes "software."
+![x api](https://img.shields.io/badge/x%20api-monitoring-black)
+![claude code](https://img.shields.io/badge/claude%20code-skill-6C5CE7)
+![license](https://img.shields.io/badge/license-MIT-brightgreen)
 
-It's read-only end to end: `/pulse` never posts, replies, likes, or writes anything to
-X. Bring your own X developer app and API access — this repo has no credentials or
-project data baked in.
+**Know what people are saying about your project before it's a GitHub issue.**
 
-**Prerequisites**: [Claude Code](https://claude.com/claude-code), Python 3 (standard
-library only, no dependencies to install), and an X developer account. X's API has no
-free tier as of Feb 2026 — new accounts use pay-per-use billing (~$0.005 per post
-read). A single `/pulse` run reads on the order of ~100-150 posts total (search results
-plus author lookups), so expect well under $1 per run — put a small amount of credit
-(e.g. $5) on the account before starting.
+A Claude Code skill that turns scattered X mentions into a digest you can act on.
+
+</div>
+
+---
+
+## What is /pulse?
+
+/pulse searches X (Twitter) for mentions of a project, product, or general topic —
+including replies, where the real feedback usually hides — and turns the results into
+a clean, prioritized markdown digest. It works for tracking an open-source repo's
+feedback just as well as it works for keeping an eye on chatter about any topic —
+nothing about it assumes "software."
+
+For every mention, it figures out:
+
+- **What** it actually is (problem raised, suggestion, praise, question, noise, or spam)
+- **Who** said it (follower count, verification — so reach isn't ignored)
+- **Where** it needs your attention (bugs and suggestions get surfaced first)
+- **Whether** it's even real (false-positive search hits get flagged, not hidden)
+
+> **The problem**: bug reports, feature requests, and honest feedback get buried
+> three replies deep in threads nobody ever goes back to check.
+>
+> **The solution**: /pulse searches, classifies, and enriches every mention, then
+> hands you a digest with the actionable stuff up top — not another feed to scroll.
+
+---
+
+## Features
+
+- **Full-archive + reply search** — not just top-level posts, bounded to a small
+  number of API calls per run
+- **Automatic classification** — problem raised / suggestion / praise / question /
+  noise / spam, judged from the post text and thread context
+- **Author enrichment** — follower count and verification status, used to flag
+  high-reach mentions without burying small accounts
+- **A digest that's actually skimmable** — a "Needs attention" section up top, an
+  "Influential mentions" section, then everything else grouped by category
+- **A saved history** — every run writes a dated markdown file, so nothing gets lost
+  in your notifications tab
+- **Read-only, always** — never posts, replies, likes, or writes anything to X
+- **Bring your own everything** — your own X developer app, your own config, your
+  own project list; this repo ships with none of it
+
+---
+
+## Prerequisites
+
+[Claude Code](https://claude.com/claude-code), Python 3 (standard library only — no
+dependencies to install), and an X developer account.
+
+> X's API has no free tier as of Feb 2026 — new accounts use pay-per-use billing
+> (~$0.005 per post read). A single `/pulse` run reads on the order of ~100-150 posts
+> total (search results plus author lookups), so expect **well under $1 per run** — put
+> a small amount of credit (e.g. $5) on the account before starting.
 
 ## One-time setup
 
@@ -123,22 +170,12 @@ own projects:
 }
 ```
 
-- `search_terms` — the name(s)/aliases people would actually use.
-- `context_terms` — used to help sort/flag results; also used as a *required*
-  co-occurrence filter when `require_context` is `true`. Keep these specific (handles,
-  org names, multi-word phrases like `"claude code"`) — a single common English word
-  (e.g. just `"skill"`) is generic enough to match unrelated posts on its own and
-  defeats the point of requiring co-occurrence.
-- `require_context` — set this `true` for generic project names that collide with
-  unrelated results. In testing, even a name that sounds distinctive turned out to be
-  common internet chatter unrelated to the project it was meant to track (compound
-  English words in particular tend to already mean something to someone, somewhere).
-  Requiring a context term cut the false-positive rate sharply. Default to `true`
-  unless your project name is genuinely unambiguous, and check the "Noise / irrelevant"
-  section of your first few digests to see whether your terms need tightening further.
-- `github` — fully optional. Useful metadata if you're tracking a repo; leave it out
-  entirely for a general topic that has no associated project. Not currently used by
-  the digest itself — it's just there for your own reference in the config.
+| Field | Meaning |
+|---|---|
+| `search_terms` | The name(s)/aliases people would actually use. |
+| `context_terms` | Used to help sort/flag results; also used as a *required* co-occurrence filter when `require_context` is `true`. Keep these specific (handles, org names, multi-word phrases like `"claude code"`) — a single common English word (e.g. just `"skill"`) is generic enough to match unrelated posts on its own and defeats the point of requiring co-occurrence. |
+| `require_context` | Set this `true` for generic project names that collide with unrelated results. In testing, even a name that sounds distinctive turned out to be common internet chatter unrelated to the project it was meant to track (compound English words in particular tend to already mean something to someone, somewhere). Requiring a context term cut the false-positive rate sharply. Default to `true` unless your project name is genuinely unambiguous, and check the "Noise / irrelevant" section of your first few digests to see whether your terms need tightening further. |
+| `github` | Fully optional. Useful metadata if you're tracking a repo; leave it out entirely for a general topic that has no associated project. Not currently used by the digest itself — it's just there for your own reference in the config. |
 
 ## Running it
 
